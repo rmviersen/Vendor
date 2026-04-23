@@ -6,33 +6,33 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "jobId",
-    "jobType",
-    "organizationId",
-    "locationId",
-    "connectionId",
+    "job_id",
+    "job_type",
+    "organization_id",
+    "location_id",
+    "connection_id",
     "provider",
-    "windowStart",
-    "windowEnd",
+    "window_start",
+    "window_end",
     "attempt"
   ],
   "properties": {
-    "jobId": {
+    "job_id": {
       "type": "string",
       "format": "uuid"
     },
-    "jobType": {
+    "job_type": {
       "const": "pos.sales.sync"
     },
-    "organizationId": {
+    "organization_id": {
       "type": "string",
       "format": "uuid"
     },
-    "locationId": {
+    "location_id": {
       "type": "string",
       "format": "uuid"
     },
-    "connectionId": {
+    "connection_id": {
       "type": "string",
       "format": "uuid"
     },
@@ -45,11 +45,11 @@
         "other"
       ]
     },
-    "windowStart": {
+    "window_start": {
       "type": "string",
       "format": "date-time"
     },
-    "windowEnd": {
+    "window_end": {
       "type": "string",
       "format": "date-time"
     },
@@ -64,7 +64,7 @@
       "type": "integer",
       "minimum": 1
     },
-    "traceId": {
+    "trace_id": {
       "type": [
         "string",
         "null"

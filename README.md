@@ -9,6 +9,7 @@ The package includes:
 - OpenAPI 3.1 API contract for v1 endpoints
 - Async queue/job contracts and event payload schemas
 - Monorepo starter layout and implementation guidance
+- Python validator dependency lock and setup instructions
 
 ## Repository Layout
 
@@ -16,6 +17,7 @@ The package includes:
 .
 ├── docs/
 │   └── implementation-package.md
+│   └── python-setup.md
 ├── packages/
 │   ├── api-contract/
 │   │   ├── README.md
@@ -46,8 +48,11 @@ The package includes:
 3. Enforce producer/consumer compatibility using schemas under
    `packages/contracts/jsonschema`.
 4. Follow execution guidance in `docs/implementation-package.md`.
+5. Install validator dependencies from `requirements.lock` as described in
+   `docs/python-setup.md`.
 
 ## Notes
 
 - The artifacts are intentionally implementation-ready but framework-agnostic.
 - You can pair this package with a Next.js frontend and a FastAPI/NestJS backend.
+- Contract payload field names are standardized on `snake_case`.

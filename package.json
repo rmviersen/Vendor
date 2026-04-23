@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "setup:python": "python3 -m pip install -r requirements.lock",
     "validate:openapi": "python3 scripts/validate_openapi_yaml.py",
     "validate:jsonschema": "python3 scripts/validate_json_schemas.py",
     "validate": "npm run validate:openapi && npm run validate:jsonschema"

@@ -6,40 +6,40 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "organizationId",
-    "locationId",
-    "purchaseOrderId",
-    "vendorId",
-    "lineCount",
+    "organization_id",
+    "location_id",
+    "purchase_order_id",
+    "vendor_id",
+    "line_count",
     "total",
     "currency",
-    "submittedAt"
+    "submitted_at"
   ],
   "properties": {
-    "organizationId": {
+    "organization_id": {
       "type": "string",
       "format": "uuid"
     },
-    "locationId": {
+    "location_id": {
       "type": "string",
       "format": "uuid"
     },
-    "purchaseOrderId": {
+    "purchase_order_id": {
       "type": "string",
       "format": "uuid"
     },
-    "vendorId": {
+    "vendor_id": {
       "type": "string",
       "format": "uuid"
     },
-    "vendorExternalId": {
+    "vendor_external_id": {
       "type": [
         "string",
         "null"
       ],
       "maxLength": 255
     },
-    "lineCount": {
+    "line_count": {
       "type": "integer",
       "minimum": 1
     },
@@ -51,14 +51,14 @@
       "type": "string",
       "pattern": "^[A-Z]{3}$"
     },
-    "submittedByUserId": {
+    "submitted_by_user_id": {
       "type": [
         "string",
         "null"
       ],
       "format": "uuid"
     },
-    "submittedAt": {
+    "submitted_at": {
       "type": "string",
       "format": "date-time"
     }

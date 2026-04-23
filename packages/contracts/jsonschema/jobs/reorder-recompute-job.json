@@ -6,23 +6,23 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "jobId",
-    "organizationId",
-    "locationId",
+    "job_id",
+    "organization_id",
+    "location_id",
     "trigger",
-    "requestedAt",
-    "idempotencyKey"
+    "requested_at",
+    "idempotency_key"
   ],
   "properties": {
-    "jobId": {
+    "job_id": {
       "type": "string",
       "format": "uuid"
     },
-    "organizationId": {
+    "organization_id": {
       "type": "string",
       "format": "uuid"
     },
-    "locationId": {
+    "location_id": {
       "type": "string",
       "format": "uuid"
     },
@@ -35,22 +35,22 @@
         "post_receipt"
       ]
     },
-    "requestedByUserId": {
+    "requested_by_user_id": {
       "type": [
         "string",
         "null"
       ],
       "format": "uuid"
     },
-    "requestedAt": {
+    "requested_at": {
       "type": "string",
       "format": "date-time"
     },
-    "algorithmVersion": {
+    "algorithm_version": {
       "type": "string",
       "default": "v1"
     },
-    "idempotencyKey": {
+    "idempotency_key": {
       "type": "string",
       "minLength": 16,
       "maxLength": 128

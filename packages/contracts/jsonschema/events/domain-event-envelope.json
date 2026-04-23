@@ -5,36 +5,36 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "eventId",
-    "eventType",
-    "eventVersion",
-    "occurredAt",
-    "organizationId",
+    "event_id",
+    "event_type",
+    "event_version",
+    "occurred_at",
+    "organization_id",
     "source",
     "payload"
   ],
   "properties": {
-    "eventId": {
+    "event_id": {
       "type": "string",
       "format": "uuid"
     },
-    "eventType": {
+    "event_type": {
       "type": "string",
       "minLength": 1
     },
-    "eventVersion": {
+    "event_version": {
       "type": "integer",
       "minimum": 1
     },
-    "occurredAt": {
+    "occurred_at": {
       "type": "string",
       "format": "date-time"
     },
-    "organizationId": {
+    "organization_id": {
       "type": "string",
       "format": "uuid"
     },
-    "locationId": {
+    "location_id": {
       "type": [
         "string",
         "null"
@@ -51,7 +51,7 @@
         "worker.receiving"
       ]
     },
-    "correlationId": {
+    "correlation_id": {
       "type": [
         "string",
         "null"

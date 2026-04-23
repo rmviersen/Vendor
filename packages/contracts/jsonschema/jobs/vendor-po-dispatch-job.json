@@ -5,36 +5,36 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "jobId",
-    "jobType",
-    "organizationId",
-    "locationId",
-    "purchaseOrderId",
-    "vendorId",
+    "job_id",
+    "job_type",
+    "organization_id",
+    "location_id",
+    "purchase_order_id",
+    "vendor_id",
     "attempt",
-    "enqueuedAt"
+    "enqueued_at"
   ],
   "properties": {
-    "jobId": {
+    "job_id": {
       "type": "string",
       "format": "uuid"
     },
-    "jobType": {
+    "job_type": {
       "const": "vendor.po.dispatch.v1"
     },
-    "organizationId": {
+    "organization_id": {
       "type": "string",
       "format": "uuid"
     },
-    "locationId": {
+    "location_id": {
       "type": "string",
       "format": "uuid"
     },
-    "purchaseOrderId": {
+    "purchase_order_id": {
       "type": "string",
       "format": "uuid"
     },
-    "vendorId": {
+    "vendor_id": {
       "type": "string",
       "format": "uuid"
     },
@@ -46,11 +46,11 @@
       "type": "string",
       "enum": ["api", "email_csv"]
     },
-    "idempotencyKey": {
+    "idempotency_key": {
       "type": "string",
       "minLength": 10
     },
-    "enqueuedAt": {
+    "enqueued_at": {
       "type": "string",
       "format": "date-time"
     }

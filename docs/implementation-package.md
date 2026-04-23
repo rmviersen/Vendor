@@ -58,6 +58,8 @@ Recommended event bus topics:
 - Generate idempotency keys for every outbound PO submit operation.
 - Persist raw external payloads in object storage with references in your DB.
 - Use dead-letter queues after max retries for integration jobs.
+- Standardize payload field naming to `snake_case` across OpenAPI and JSON schema contracts.
+- Require `vendor_item_id` on purchase order line items (mapped vendor catalog item is mandatory).
 
 ## 5. MVP Hardening Checklist
 
@@ -66,3 +68,10 @@ Recommended event bus topics:
 - Add audit-log writes for inventory adjustments and PO actions.
 - Add synthetic monitoring for sync jobs.
 - Add data quality checks for unmapped POS menu items.
+
+## 6. Python Dependency Setup
+
+The repository uses Python for contract validation scripts.
+
+- Lock file: `requirements.lock`
+- Setup instructions: `docs/python-setup.md`
