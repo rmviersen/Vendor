@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://supplyflow.dev/schemas/jobs/reorder-recompute-job.json",
+  "title": "ReorderRecomputeJob",
+  "description": "Job payload to recompute reorder recommendations for a location.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "jobId",
+    "organizationId",
+    "locationId",
+    "trigger",
+    "requestedAt",
+    "idempotencyKey"
+  ],
+  "properties": {
+    "jobId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "organizationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "locationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "trigger": {
+      "type": "string",
+      "enum": [
+        "daily_schedule",
+        "manual",
+        "policy_change",
+        "post_receipt"
+      ]
+    },
+    "requestedByUserId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "requestedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "algorithmVersion": {
+      "type": "string",
+      "default": "v1"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128
+    }
+  }
+}

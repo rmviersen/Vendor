@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://supplyflow.dev/schemas/jobs/pos-sales-sync-job.json",
+  "title": "POSSalesSyncJob",
+  "description": "Queue payload for synchronizing POS sales data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "jobId",
+    "jobType",
+    "organizationId",
+    "locationId",
+    "connectionId",
+    "provider",
+    "windowStart",
+    "windowEnd",
+    "attempt"
+  ],
+  "properties": {
+    "jobId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "jobType": {
+      "const": "pos.sales.sync"
+    },
+    "organizationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "locationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "connectionId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "toast",
+        "square",
+        "clover",
+        "other"
+      ]
+    },
+    "windowStart": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "windowEnd": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Provider cursor token for incremental sync."
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "traceId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

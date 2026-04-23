@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://supplyflow.dev/schemas/jobs/vendor-po-dispatch-job.json",
+  "title": "VendorPurchaseOrderDispatchJob",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "jobId",
+    "jobType",
+    "organizationId",
+    "locationId",
+    "purchaseOrderId",
+    "vendorId",
+    "attempt",
+    "enqueuedAt"
+  ],
+  "properties": {
+    "jobId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "jobType": {
+      "const": "vendor.po.dispatch.v1"
+    },
+    "organizationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "locationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "purchaseOrderId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "vendorId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "strategy": {
+      "type": "string",
+      "enum": ["api", "email_csv"]
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 10
+    },
+    "enqueuedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
