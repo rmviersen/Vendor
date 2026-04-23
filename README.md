@@ -15,9 +15,16 @@ The package includes:
 
 ```text
 .
+├── apps/
+│   └── web/
+│       ├── .env.example
+│       ├── app/
+│       ├── lib/
+│       └── package.json
 ├── docs/
-│   └── implementation-package.md
-│   └── python-setup.md
+│   ├── implementation-package.md
+│   ├── python-setup.md
+│   └── vercel-deploy.md
 ├── packages/
 │   ├── api-contract/
 │   │   ├── README.md
@@ -40,6 +47,31 @@ The package includes:
 │           └── 001_init.sql
 └── README.md
 ```
+
+## Web App (Next.js + Supabase-ready)
+
+The `apps/web` project is a starter Next.js app configured for Supabase
+environment variables.
+
+### Quick start
+
+1. Install root dependencies:
+   - `npm install`
+2. Install web app dependencies:
+   - `npm install` (root workspace install)
+3. Copy and fill environment file:
+   - `cp apps/web/.env.example apps/web/.env.local`
+4. Start web app:
+   - `npm run web:dev`
+5. Verify health endpoint:
+   - open `http://localhost:3000/api/health`
+
+### Vercel settings
+
+- Framework preset: `Next.js`
+- Root directory: `apps/web`
+- Add environment variables from `apps/web/.env.example`
+- Full deploy guide: `docs/vercel-deploy.md`
 
 ## How to Use
 

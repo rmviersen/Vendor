@@ -75,3 +75,20 @@ The repository uses Python for contract validation scripts.
 
 - Lock file: `requirements.lock`
 - Setup instructions: `docs/python-setup.md`
+
+## 7. Next.js Web App Bootstrap
+
+A starter Next.js App Router frontend is scaffolded in:
+
+- `apps/web`
+
+Important files:
+
+- `apps/web/.env.example` for required Supabase and service environment variables
+- `apps/web/lib/env.ts` for server-side environment validation
+- `apps/web/lib/supabase/server.ts` and `apps/web/lib/supabase/client.ts` helper clients
+- `apps/web/app/api/health/route.ts` for setup verification
+
+Vercel setup walkthrough:
+
+- `docs/vercel-deploy.md`
