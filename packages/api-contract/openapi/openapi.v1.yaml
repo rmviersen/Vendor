@@ -1,0 +1,1110 @@
+openapi: 3.1.0
+info:
+  title: SupplyFlow API
+  version: 1.0.0
+  description: |
+    API contract for restaurant inventory and automated procurement workflows.
+servers:
+  - url: https://api.supplyflow.example.com
+    description: Production
+  - url: https://staging-api.supplyflow.example.com
+    description: Staging
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Organizations
+  - name: Integrations
+  - name: Catalog
+  - name: Inventory
+  - name: Reorder
+  - name: Purchase Orders
+  - name: Alerts
+  - name: Reports
+paths:
+  /v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate user and issue JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+      responses:
+        "200":
+          description: Authentication succeeded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [access_token, token_type, expires_in]
+                properties:
+                  access_token:
+                    type: string
+                  token_type:
+                    type: string
+                    enum: [Bearer]
+                  expires_in:
+                    type: integer
+                    minimum: 1
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/me:
+    get:
+      tags: [Auth]
+      summary: Return authenticated user context
+      responses:
+        "200":
+          description: Authenticated user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserContext"
+  /v1/organizations/{org_id}:
+    get:
+      tags: [Organizations]
+      summary: Get organization details
+      parameters:
+        - $ref: "#/components/parameters/OrgId"
+      responses:
+        "200":
+          description: Organization record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/organizations/{org_id}/locations:
+    post:
+      tags: [Organizations]
+      summary: Create a location
+      parameters:
+        - $ref: "#/components/parameters/OrgId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, timezone]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 160
+                timezone:
+                  type: string
+                  minLength: 3
+      responses:
+        "201":
+          description: Location created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+  /v1/integrations/pos/connect:
+    post:
+      tags: [Integrations]
+      summary: Create POS integration connection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIntegrationConnectionRequest"
+      responses:
+        "201":
+          description: Integration created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrationConnection"
+  /v1/integrations/vendor/connect:
+    post:
+      tags: [Integrations]
+      summary: Create vendor integration connection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIntegrationConnectionRequest"
+      responses:
+        "201":
+          description: Integration created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrationConnection"
+  /v1/integrations/{integration_id}/sync:
+    post:
+      tags: [Integrations]
+      summary: Trigger sync run for a connection
+      parameters:
+        - $ref: "#/components/parameters/IntegrationId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        "202":
+          description: Sync accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrationSyncRun"
+  /v1/integrations/{integration_id}/sync-runs:
+    get:
+      tags: [Integrations]
+      summary: List sync runs
+      parameters:
+        - $ref: "#/components/parameters/IntegrationId"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Sync run list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/IntegrationSyncRun"
+                  total:
+                    type: integer
+                    minimum: 0
+  /v1/items:
+    get:
+      tags: [Catalog]
+      summary: List internal inventory items
+      parameters:
+        - $ref: "#/components/parameters/OrgIdQuery"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Item list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Item"
+                  total:
+                    type: integer
+                    minimum: 0
+    post:
+      tags: [Catalog]
+      summary: Create inventory item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, name, base_unit]
+              properties:
+                organization_id:
+                  $ref: "#/components/schemas/Uuid"
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 160
+                category:
+                  type: string
+                  maxLength: 80
+                base_unit:
+                  $ref: "#/components/schemas/UnitOfMeasure"
+      responses:
+        "201":
+          description: Item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+  /v1/menu-items/{menu_item_id}/recipe:
+    post:
+      tags: [Catalog]
+      summary: Create recipe version for menu item
+      parameters:
+        - $ref: "#/components/parameters/MenuItemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [location_id, ingredients]
+              properties:
+                location_id:
+                  $ref: "#/components/schemas/Uuid"
+                ingredients:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [item_id, qty_per_unit, unit]
+                    properties:
+                      item_id:
+                        $ref: "#/components/schemas/Uuid"
+                      qty_per_unit:
+                        type: number
+                        exclusiveMinimum: 0
+                      unit:
+                        $ref: "#/components/schemas/UnitOfMeasure"
+      responses:
+        "201":
+          description: Recipe created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+  /v1/mappings/unmapped-menu-items:
+    get:
+      tags: [Catalog]
+      summary: List menu items without active recipes
+      parameters:
+        - $ref: "#/components/parameters/LocationIdQuery"
+      responses:
+        "200":
+          description: Unmapped menu items
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MenuItem"
+  /v1/inventory/on-hand:
+    get:
+      tags: [Inventory]
+      summary: List current on-hand inventory by item
+      parameters:
+        - $ref: "#/components/parameters/LocationIdQuery"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Inventory on-hand list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/InventoryOnHand"
+                  total:
+                    type: integer
+                    minimum: 0
+  /v1/inventory/transactions:
+    get:
+      tags: [Inventory]
+      summary: List inventory transactions
+      parameters:
+        - $ref: "#/components/parameters/LocationIdQuery"
+        - $ref: "#/components/parameters/ItemIdQuery"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Inventory ledger rows
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/InventoryTransaction"
+                  total:
+                    type: integer
+                    minimum: 0
+  /v1/inventory/adjustments:
+    post:
+      tags: [Inventory]
+      summary: Create manual inventory adjustment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [location_id, reason, lines]
+              properties:
+                location_id:
+                  $ref: "#/components/schemas/Uuid"
+                reason:
+                  type: string
+                note:
+                  type: string
+                  maxLength: 2000
+                lines:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [item_id, qty_delta]
+                    properties:
+                      item_id:
+                        $ref: "#/components/schemas/Uuid"
+                      qty_delta:
+                        type: number
+      responses:
+        "201":
+          description: Adjustment created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [adjustment_id]
+                properties:
+                  adjustment_id:
+                    $ref: "#/components/schemas/Uuid"
+  /v1/reorder/recompute:
+    post:
+      tags: [Reorder]
+      summary: Trigger reorder recommendation computation
+      parameters:
+        - $ref: "#/components/parameters/LocationIdQueryRequired"
+      responses:
+        "202":
+          description: Recompute accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [job_id]
+                properties:
+                  job_id:
+                    $ref: "#/components/schemas/Uuid"
+  /v1/reorder/recommendations:
+    get:
+      tags: [Reorder]
+      summary: List reorder recommendations
+      parameters:
+        - $ref: "#/components/parameters/LocationIdQuery"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Recommendation list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ReorderRecommendation"
+                  total:
+                    type: integer
+                    minimum: 0
+  /v1/purchase-orders:
+    post:
+      tags: [Purchase Orders]
+      summary: Create a purchase order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePurchaseOrderRequest"
+      responses:
+        "201":
+          description: Purchase order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrder"
+  /v1/purchase-orders/{purchase_order_id}/approve:
+    post:
+      tags: [Purchase Orders]
+      summary: Approve purchase order
+      parameters:
+        - $ref: "#/components/parameters/PurchaseOrderId"
+      responses:
+        "200":
+          description: Purchase order approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrder"
+  /v1/purchase-orders/{purchase_order_id}/send:
+    post:
+      tags: [Purchase Orders]
+      summary: Dispatch purchase order to vendor
+      parameters:
+        - $ref: "#/components/parameters/PurchaseOrderId"
+      responses:
+        "202":
+          description: Dispatch accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [job_id]
+                properties:
+                  job_id:
+                    $ref: "#/components/schemas/Uuid"
+  /v1/purchase-orders/{purchase_order_id}/receive:
+    post:
+      tags: [Purchase Orders]
+      summary: Receive goods against purchase order
+      parameters:
+        - $ref: "#/components/parameters/PurchaseOrderId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [received_at, lines]
+              properties:
+                received_at:
+                  type: string
+                  format: date-time
+                note:
+                  type: string
+                lines:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [purchase_order_line_id, received_qty]
+                    properties:
+                      purchase_order_line_id:
+                        $ref: "#/components/schemas/Uuid"
+                      received_qty:
+                        type: number
+                        minimum: 0
+      responses:
+        "201":
+          description: Receipt posted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [goods_receipt_id]
+                properties:
+                  goods_receipt_id:
+                    $ref: "#/components/schemas/Uuid"
+  /v1/alerts:
+    get:
+      tags: [Alerts]
+      summary: List current alerts
+      parameters:
+        - $ref: "#/components/parameters/OrgIdQuery"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Alert list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Notification"
+                  total:
+                    type: integer
+                    minimum: 0
+  /v1/reports/inventory-value:
+    get:
+      tags: [Reports]
+      summary: Report inventory valuation summary
+      parameters:
+        - $ref: "#/components/parameters/LocationIdQuery"
+        - name: as_of_date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Inventory value report
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [location_id, as_of_date, total_value]
+                properties:
+                  location_id:
+                    $ref: "#/components/schemas/Uuid"
+                  as_of_date:
+                    type: string
+                    format: date
+                  total_value:
+                    type: string
+                    pattern: "^-?[0-9]+\\.[0-9]{2}$"
+  /v1/reports/usage:
+    get:
+      tags: [Reports]
+      summary: Report inventory usage by item
+      parameters:
+        - $ref: "#/components/parameters/LocationIdQuery"
+        - name: start_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Usage report
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [item_id, usage_qty]
+                      properties:
+                        item_id:
+                          $ref: "#/components/schemas/Uuid"
+                        usage_qty:
+                          type: number
+  /v1/reports/waste:
+    get:
+      tags: [Reports]
+      summary: Report waste and spoilage totals
+      parameters:
+        - $ref: "#/components/parameters/LocationIdQuery"
+        - name: start_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Waste report
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [item_id, waste_qty]
+                      properties:
+                        item_id:
+                          $ref: "#/components/schemas/Uuid"
+                        waste_qty:
+                          type: number
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    OrgId:
+      name: org_id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    IntegrationId:
+      name: integration_id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    MenuItemId:
+      name: menu_item_id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    PurchaseOrderId:
+      name: purchase_order_id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    OrgIdQuery:
+      name: organization_id
+      in: query
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    LocationIdQuery:
+      name: location_id
+      in: query
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    LocationIdQueryRequired:
+      name: location_id
+      in: query
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    ItemIdQuery:
+      name: item_id
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+    Offset:
+      name: offset
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+  responses:
+    Unauthorized:
+      description: Authentication required or invalid token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Uuid:
+      type: string
+      format: uuid
+    UnitOfMeasure:
+      type: string
+      enum:
+        - each
+        - oz
+        - lb
+        - g
+        - kg
+        - ml
+        - l
+        - case
+        - pack
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+    UserContext:
+      type: object
+      required: [id, email, memberships]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        email:
+          type: string
+          format: email
+        memberships:
+          type: array
+          items:
+            type: object
+            required: [organization_id, role]
+            properties:
+              organization_id:
+                $ref: "#/components/schemas/Uuid"
+              role:
+                type: string
+                enum: [admin, manager, purchaser, receiver]
+    Organization:
+      type: object
+      required: [id, name, timezone, status]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        name:
+          type: string
+        timezone:
+          type: string
+        status:
+          type: string
+          enum: [active, suspended]
+    Location:
+      type: object
+      required: [id, organization_id, name, timezone]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        organization_id:
+          $ref: "#/components/schemas/Uuid"
+        name:
+          type: string
+        timezone:
+          type: string
+    IntegrationConnection:
+      type: object
+      required: [id, organization_id, type, provider, status]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        organization_id:
+          $ref: "#/components/schemas/Uuid"
+        type:
+          type: string
+          enum: [pos, vendor]
+        provider:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, error]
+        last_sync_at:
+          type: string
+          format: date-time
+          nullable: true
+    CreateIntegrationConnectionRequest:
+      type: object
+      required: [organization_id, type, provider, credentials_ref]
+      properties:
+        organization_id:
+          $ref: "#/components/schemas/Uuid"
+        type:
+          type: string
+          enum: [pos, vendor]
+        provider:
+          type: string
+          minLength: 1
+        credentials_ref:
+          type: string
+          minLength: 1
+        location_ids:
+          type: array
+          items:
+            $ref: "#/components/schemas/Uuid"
+    IntegrationSyncRun:
+      type: object
+      required: [id, connection_id, status, started_at]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        connection_id:
+          $ref: "#/components/schemas/Uuid"
+        status:
+          type: string
+          enum: [queued, running, succeeded, failed]
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        error:
+          type: string
+          nullable: true
+    Item:
+      type: object
+      required: [id, organization_id, name, base_unit]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        organization_id:
+          $ref: "#/components/schemas/Uuid"
+        name:
+          type: string
+        category:
+          type: string
+          nullable: true
+        base_unit:
+          $ref: "#/components/schemas/UnitOfMeasure"
+        created_at:
+          type: string
+          format: date-time
+    MenuItem:
+      type: object
+      required: [id, location_id, external_id, name]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        location_id:
+          $ref: "#/components/schemas/Uuid"
+        external_id:
+          type: string
+        name:
+          type: string
+    Recipe:
+      type: object
+      required: [id, location_id, menu_item_id, version, active, ingredients]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        location_id:
+          $ref: "#/components/schemas/Uuid"
+        menu_item_id:
+          $ref: "#/components/schemas/Uuid"
+        version:
+          type: integer
+        active:
+          type: boolean
+        ingredients:
+          type: array
+          items:
+            type: object
+            required: [item_id, qty_per_unit, unit]
+            properties:
+              item_id:
+                $ref: "#/components/schemas/Uuid"
+              qty_per_unit:
+                type: number
+              unit:
+                $ref: "#/components/schemas/UnitOfMeasure"
+    InventoryOnHand:
+      type: object
+      required: [location_id, item_id, on_hand_qty, avg_unit_cost]
+      properties:
+        location_id:
+          $ref: "#/components/schemas/Uuid"
+        item_id:
+          $ref: "#/components/schemas/Uuid"
+        on_hand_qty:
+          type: number
+        avg_unit_cost:
+          type: string
+          pattern: "^-?[0-9]+\\.[0-9]{4}$"
+    InventoryTransaction:
+      type: object
+      required: [id, location_id, item_id, type, qty_delta, occurred_at]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        location_id:
+          $ref: "#/components/schemas/Uuid"
+        item_id:
+          $ref: "#/components/schemas/Uuid"
+        type:
+          type: string
+          enum:
+            - sale_consumption
+            - purchase_receipt
+            - waste
+            - manual_adjustment
+            - transfer_in
+            - transfer_out
+        qty_delta:
+          type: number
+        unit_cost:
+          type: string
+          pattern: "^-?[0-9]+\\.[0-9]{4}$"
+          nullable: true
+        occurred_at:
+          type: string
+          format: date-time
+    ReorderRecommendation:
+      type: object
+      required:
+        - location_id
+        - item_id
+        - vendor_id
+        - recommended_qty
+        - reason
+      properties:
+        location_id:
+          $ref: "#/components/schemas/Uuid"
+        item_id:
+          $ref: "#/components/schemas/Uuid"
+        vendor_id:
+          $ref: "#/components/schemas/Uuid"
+        projected_daily_usage:
+          type: number
+        projected_stockout_date:
+          type: string
+          format: date
+          nullable: true
+        recommended_qty:
+          type: number
+          minimum: 0
+        reason:
+          type: string
+    CreatePurchaseOrderRequest:
+      type: object
+      required: [location_id, vendor_id, lines]
+      properties:
+        location_id:
+          $ref: "#/components/schemas/Uuid"
+        vendor_id:
+          $ref: "#/components/schemas/Uuid"
+        source_recommendation_batch_id:
+          $ref: "#/components/schemas/Uuid"
+          nullable: true
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [item_id, vendor_item_id, ordered_qty]
+            properties:
+              item_id:
+                $ref: "#/components/schemas/Uuid"
+              vendor_item_id:
+                $ref: "#/components/schemas/Uuid"
+              ordered_qty:
+                type: number
+                exclusiveMinimum: 0
+              unit_price:
+                type: string
+                pattern: "^-?[0-9]+\\.[0-9]{4}$"
+                nullable: true
+    PurchaseOrder:
+      type: object
+      required: [id, location_id, vendor_id, status, lines]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        location_id:
+          $ref: "#/components/schemas/Uuid"
+        vendor_id:
+          $ref: "#/components/schemas/Uuid"
+        status:
+          type: string
+          enum:
+            - draft
+            - pending_approval
+            - approved
+            - sent
+            - acknowledged
+            - partially_received
+            - received
+            - closed
+            - cancelled
+        external_id:
+          type: string
+          nullable: true
+        expected_delivery_date:
+          type: string
+          format: date
+          nullable: true
+        subtotal:
+          type: string
+          pattern: "^-?[0-9]+\\.[0-9]{2}$"
+          nullable: true
+        tax:
+          type: string
+          pattern: "^-?[0-9]+\\.[0-9]{2}$"
+          nullable: true
+        total:
+          type: string
+          pattern: "^-?[0-9]+\\.[0-9]{2}$"
+          nullable: true
+        lines:
+          type: array
+          items:
+            type: object
+            required: [id, item_id, vendor_item_id, ordered_qty]
+            properties:
+              id:
+                $ref: "#/components/schemas/Uuid"
+              item_id:
+                $ref: "#/components/schemas/Uuid"
+              vendor_item_id:
+                $ref: "#/components/schemas/Uuid"
+              ordered_qty:
+                type: number
+              received_qty:
+                type: number
+              unit_price:
+                type: string
+                pattern: "^-?[0-9]+\\.[0-9]{4}$"
+                nullable: true
+    Notification:
+      type: object
+      required: [id, organization_id, type, payload, created_at]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        organization_id:
+          $ref: "#/components/schemas/Uuid"
+        user_id:
+          $ref: "#/components/schemas/Uuid"
+          nullable: true
+        type:
+          type: string
+          enum:
+            - low_stock
+            - predicted_stockout
+            - po_approval_required
+            - delivery_overdue
+        payload:
+          type: object
+          additionalProperties: true
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time

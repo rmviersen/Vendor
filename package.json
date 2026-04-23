@@ -1,0 +1,21 @@
+{
+  "name": "supplyflow-implementation-package",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Monorepo starter contracts for POS-driven restaurant inventory and procurement.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "setup:python": "python3 -m pip install -r requirements.lock",
+    "validate:openapi": "python3 scripts/validate_openapi_yaml.py",
+    "validate:jsonschema": "python3 scripts/validate_json_schemas.py",
+    "validate": "npm run validate:openapi && npm run validate:jsonschema",
+    "install:web": "npm install --workspace web",
+    "web:dev": "npm run dev --workspace web",
+    "dev:web": "npm run dev --workspace web",
+    "web:build": "npm run build --workspace web",
+    "web:lint": "npm run lint --workspace web"
+  }
+}

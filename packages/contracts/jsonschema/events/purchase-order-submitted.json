@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://supplyflow.dev/schemas/events/purchase-order-submitted.json",
+  "title": "PurchaseOrderSubmittedPayload",
+  "description": "Event payload emitted after a purchase order is submitted to a vendor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "organization_id",
+    "location_id",
+    "purchase_order_id",
+    "vendor_id",
+    "line_count",
+    "total",
+    "currency",
+    "submitted_at"
+  ],
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "location_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "purchase_order_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "vendor_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "vendor_external_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    },
+    "line_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "total": {
+      "type": "number",
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "submitted_by_user_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

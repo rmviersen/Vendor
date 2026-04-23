@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://supplyflow.dev/schemas/events/inventory-low-stock-detected.json",
+  "title": "InventoryLowStockDetected",
+  "type": "object",
+  "required": [
+    "event_type",
+    "event_version",
+    "occurred_at",
+    "organization_id",
+    "location_id",
+    "item_id",
+    "on_hand_qty",
+    "reorder_point"
+  ],
+  "properties": {
+    "event_type": {
+      "const": "inventory.low_stock_detected"
+    },
+    "event_version": {
+      "const": "1.0"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "organization_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "location_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "item_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "on_hand_qty": {
+      "type": "number"
+    },
+    "reorder_point": {
+      "type": "number"
+    },
+    "projected_stockout_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}
